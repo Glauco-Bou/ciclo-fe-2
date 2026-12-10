@@ -1,0 +1,14 @@
+{
+  "name": "Ciclo & Fé",
+  "short_name": "Ciclo & Fé",
+  "description": "Acompanhamento pessoal do ciclo e bem-estar",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8fc",
+  "theme_color": "#315b87",
+  "icons": [
+    {"src":"./icons/icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"./icons/icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

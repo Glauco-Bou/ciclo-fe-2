@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#315b87">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Ciclo & Fé">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <title>Ciclo & Fé</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--blue:#315b87;--blue2:#e9f1fa;--pink:#c46f91;--pink2:#faedf3;--ink:#253348;--muted:#68778a;--paper:#f7f8fc;--line:#e2e8f0}
+    *{box-sizing:border-box} body{margin:0;background:var(--paper);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+    .wrap{max-width:760px;margin:auto;padding:18px 16px 36px}.hero{background:linear-gradient(135deg,var(--blue),#6687b0);color:white;border-radius:22px;padding:22px;margin-bottom:16px}
+    .hero h1{margin:0;font-size:27px}.hero p{margin:8px 0 0;opacity:.92}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 4px 18px #1c34520a}
+    h2{font-size:18px;margin:0 0 14px} label{font-size:13px;color:var(--muted);display:block;margin:10px 0 5px} input,select,textarea{width:100%;border:1px solid #d5deea;border-radius:12px;padding:12px;font:inherit;background:white;color:var(--ink)} textarea{min-height:76px;resize:vertical}
+    button{border:0;border-radius:12px;padding:12px 15px;background:var(--blue);color:white;font-weight:650;font:inherit;cursor:pointer}button.secondary{background:var(--blue2);color:var(--blue)}button.pink{background:var(--pink2);color:var(--pink)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{min-height:39px;border:1px solid var(--line);border-radius:10px;background:#fff;display:grid;place-items:center;font-size:13px}.day.head{background:transparent;border:0;color:var(--muted);font-weight:700}.day.period{background:var(--pink2);border-color:#e7b8ca;color:#9d4b6d;font-weight:700}.day.selected{outline:2px solid var(--blue)}.monthbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .status{font-size:13px;color:var(--muted);padding-top:8px}.pill{display:inline-block;border-radius:99px;background:var(--blue2);color:var(--blue);padding:5px 10px;font-size:12px}.hidden{display:none!important}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.two{grid-template-columns:1fr}.wrap{padding:12px}.hero{padding:19px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero"><h1>🌷 Ciclo & Fé</h1><p>Um espaço acolhedor para acompanhar seu ciclo, sintomas e bem-estar.</p></header>
+
+  <section class="card" id="auth">
+    <h2>Seu espaço pessoal</h2>
+    <p style="font-size:14px;color:var(--muted)">Entre ou crie uma conta para sincronizar seus registros entre dispositivos. Configure o Supabase conforme o README para ativar a nuvem.</p>
+    <label>E-mail</label><input id="email" type="email" autocomplete="email" placeholder="voce@email.com">
+    <label>Senha</label><input id="password" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+    <div class="actions"><button id="signup">Criar conta</button><button id="login" class="secondary">Entrar</button><button id="reset" class="pink">Recuperar senha</button></div>
+    <div class="status" id="authmsg">Modo local disponível mesmo antes de configurar a nuvem.</div>
+  </section>
+
+  <section class="card">
+    <div class="monthbar"><button class="secondary" id="prev">‹</button><h2 id="monthtitle" style="margin:0"></h2><button class="secondary" id="next">›</button></div>
+    <div class="grid" id="calendar"></div>
+    <p class="status">Dias marcados em rosa indicam registros de menstruação. Toque em uma data para selecioná-la.</p>
+  </section>
+
+  <section class="card">
+    <h2>Registrar ciclo e bem-estar</h2>
+    <div class="two"><div><label>Data do registro</label><input id="date" type="date"></div><div><label>Fluxo</label><select id="flow"><option value="">Não registrar fluxo</option><option>Leve</option><option>Moderado</option><option>Intenso</option><option>Spotting</option></select></div></div>
+    <label>Sintomas (selecione ou escreva)</label><input id="symptoms" placeholder="Ex.: cólica, dor de cabeça, sensibilidade…">
+    <label>Humor / bem-estar</label><select id="mood"><option value="">Não informado</option><option>Bem</option><option>Tranquila</option><option>Ansiosa</option><option>Triste</option><option>Irritada</option><option>Cansada</option></select>
+    <label>Observações</label><textarea id="notes" placeholder="Anotações pessoais…"></textarea>
+    <div class="actions"><button id="save">Salvar registro</button><button class="secondary" id="clear">Limpar campos</button></div>
+    <div class="status" id="savemsg"></div>
+  </section>
+
+  <section class="card">
+    <h2>Histórico</h2><div id="history" class="status">Seus registros aparecerão aqui.</div>
+    <div class="actions"><button class="secondary" id="export">Exportar meus dados</button><button class="pink" id="logout">Sair da conta</button></div>
+  </section>
+  <p class="status">A previsão do ciclo é apenas uma estimativa e não constitui diagnóstico nem método contraceptivo. Os registros são privados; configure autenticação e políticas do banco antes de usar dados reais.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let dateView=new Date(), selected=new Date().toISOString().slice(0,10), records=[];
+let supa=null, user=null;
+const config={url:"COLE_A_URL_DO_SUPABASE",key:"COLE_A_CHAVE_ANON_PUBLICA"};
+if(config.url.startsWith("https://") && !config.key.startsWith("COLE_") && window.supabase) supa=window.supabase.createClient(config.url,config.key);
+function localLoad(){try{records=JSON.parse(localStorage.getItem("ciclo_fe_records")||"[]")}catch{records=[]}}
+function localSave(){localStorage.setItem("ciclo_fe_records",JSON.stringify(records))}
+function monthName(d){return d.toLocaleDateString("pt-BR",{month:"long",year:"numeric"})}
+function drawCalendar(){
+ $("monthtitle").textContent=monthName(dateView);const el=$("calendar");el.innerHTML="";
+ ["D","S","T","Q","Q","S","S"].forEach(x=>{let n=document.createElement("div");n.className="day head";n.textContent=x;el.append(n)});
+ const first=new Date(dateView.getFullYear(),dateView.getMonth(),1).getDay(), total=new Date(dateView.getFullYear(),dateView.getMonth()+1,0).getDate();
+ for(let i=0;i<first;i++){let n=document.createElement("div");n.className="day";n.style.visibility="hidden";el.append(n)}
+ for(let d=1;d<=total;d++){let key=`${dateView.getFullYear()}-${String(dateView.getMonth()+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+ let n=document.createElement("button");n.className="day"+(records.some(r=>r.date===key&&r.flow)?" period":"")+(selected===key?" selected":"");n.textContent=d;n.onclick=()=>{selected=key;$("date").value=key;drawCalendar()};el.append(n)}
+}
+function drawHistory(){if(!records.length){$("history").textContent="Ainda não há registros.";return}
+ $("history").innerHTML=records.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<div style="border-bottom:1px solid var(--line);padding:10px 0"><b>${r.date}</b> ${r.flow?`<span class="pill">${r.flow}</span>`:""}<br>${[r.symptoms,r.mood,r.notes].filter(Boolean).join(" · ")||"Sem detalhes"}</div>`).join("")}
+async function syncLoad(){if(!supa||!user)return;try{let {data,error}=await supa.from("cycle_records").select("*").order("record_date",{ascending:false});if(error)throw error;records=data.map(x=>({id:x.id,date:x.record_date,flow:x.flow,symptoms:x.symptoms,mood:x.mood,notes:x.notes}));localSave();drawCalendar();drawHistory()}catch(e){$("authmsg").textContent="Não foi possível sincronizar: "+e.message}}
+async function authAction(action){if(!supa){$("authmsg").textContent="Supabase ainda não configurado. Para testar, os registros ficam salvos neste aparelho.";return}
+ const email=$("email").value.trim(),password=$("password").value;if(action==="reset"){let {error}=await supa.auth.resetPasswordForEmail(email);$("authmsg").textContent=error?error.message:"Enviamos instruções de recuperação ao seu e-mail.";return}
+ let result=action==="signup"?await supa.auth.signUp({email,password}):await supa.auth.signInWithPassword({email,password});$("authmsg").textContent=result.error?result.error.message:"Conta processada. Confira seu e-mail se pedirmos confirmação.";if(!result.error){user=result.data.user;await syncLoad()}}
+ $("signup").onclick=()=>authAction("signup");$("login").onclick=()=>authAction("login");$("reset").onclick=()=>authAction("reset");
+ $("save").onclick=async()=>{let r={date:$("date").value||selected,flow:$("flow").value,symptoms:$("symptoms").value.trim(),mood:$("mood").value,notes:$("notes").value.trim()};if(!r.date){$("savemsg").textContent="Escolha uma data.";return}
+ records=records.filter(x=>x.date!==r.date);records.push(r);localSave();
+ if(supa&&user){let {error}=await supa.from("cycle_records").upsert({user_id:user.id,record_date:r.date,flow:r.flow,symptoms:r.symptoms,mood:r.mood,notes:r.notes},{onConflict:"user_id,record_date"});$("savemsg").textContent=error?"Salvo neste aparelho; sincronização falhou: "+error.message:"Registro salvo e sincronizado."}else $("savemsg").textContent="Registro salvo neste aparelho. Configure o Supabase para sincronizar entre dispositivos.";
+ selected=r.date;dateView=new Date(r.date+"T12:00:00");drawCalendar();drawHistory()};
+ $("clear").onclick=()=>["flow","symptoms","mood","notes"].forEach(id=>$(id).value="");
+ $("prev").onclick=()=>{dateView.setMonth(dateView.getMonth()-1);drawCalendar()};$("next").onclick=()=>{dateView.setMonth(dateView.getMonth()+1);drawCalendar()};
+ $("date").onchange=()=>{selected=$("date").value;drawCalendar()};
+ $("export").onclick=()=>{let blob=new Blob([JSON.stringify(records,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ciclo-fe-dados.json";a.click();URL.revokeObjectURL(a.href)};
+ $("logout").onclick=async()=>{if(supa)await supa.auth.signOut();user=null;$("authmsg").textContent="Você saiu da conta.";};
+ localLoad();$("date").value=selected;drawCalendar();drawHistory();
+ if(supa){supa.auth.getSession().then(({data})=>{user=data.session?.user||null;if(user)syncLoad()});supa.auth.onAuthStateChange((_e,s)=>{user=s?.user||null})}
+ if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.log(e)));
+</script>
+</body></html>
