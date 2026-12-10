@@ -37,3 +37,4 @@ A tela já tem cadastro, login e recuperação de senha, mas a nuvem só funcion
 - Não há notificações push ou previsão médica avançada nesta primeira versão.
 - A previsão do ciclo é estimativa, não diagnóstico nem método contraceptivo.
 - Teste login, sincronização, recuperação e instalação antes de inserir dados sensíveis reais.
+\n\nVersão ampliada: inclui navegação por abas/âncoras, Diário, observação de fertilidade (registro educativo), Momento de Fé, resumo e perfil. Login funciona como perfil local no navegador, com hash de senha, apenas para organização do protótipo. Não é autenticação segura de produção, recuperação por e-mail nem sincronização entre aparelhos. Supabase permanece opcional e requer configuração técnica.\n

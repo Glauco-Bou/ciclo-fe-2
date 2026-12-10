@@ -39,12 +39,20 @@
     #authmsg,#savemsg{background:#252219;border-radius:12px;padding:10px 12px;margin-top:12px}
     @media(max-width:520px){.two{grid-template-columns:1fr}.wrap{padding:13px 12px 30px}.hero{padding:20px;border-radius:20px}.card{padding:17px;border-radius:17px}.actions button{flex:1 1 auto}.day{min-height:38px}}
   </style>
-</head>
+<style>
+.appnav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 0 14px;background:#111e;backdrop-filter:blur(8px)}
+.appnav a{white-space:nowrap;text-decoration:none;color:#e2c16f;border:1px solid #51452d;border-radius:20px;padding:8px 13px;font-size:13px}
+.appnav a:hover{background:#332a1b}.faithbox{border:1px solid #c6a45b;background:#282319;border-radius:15px;padding:18px;color:#e8d5a3}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+</style></head>
 <body>
 <div class="wrap">
   <header class="hero"><h1>🌷 Ciclo & Fé</h1><p>Um espaço acolhedor para acompanhar seu ciclo, sintomas e bem-estar.</p></header>
 
-  <section class="card" id="auth">
+  <div id="inicio"></div><nav class="appnav" aria-label="Menu do aplicativo">
+<a href="#inicio">Início</a><a href="#calendario-area">Calendário</a><a href="#diario-area">Diário</a><a href="#fertilidade-area">Fertilidade</a><a href="#fe-area">Ciclo & Fé</a><a href="#insights-area">Resumo</a><a href="#perfil-area">Perfil</a>
+</nav>
+<section class="card" id="auth">
     <h2>Seu espaço pessoal</h2>
     <p style="font-size:14px;color:var(--muted)">Entre ou crie uma conta para sincronizar seus registros entre dispositivos. Configure o Supabase conforme o README para ativar a nuvem.</p>
     <label>E-mail</label><input id="email" type="email" autocomplete="email" placeholder="voce@email.com">
@@ -53,13 +61,13 @@
     <div class="status" id="authmsg">Modo local disponível mesmo antes de configurar a nuvem.</div>
   </section>
 
-  <section class="card">
+  <section class="card" id="calendario-area">
     <div class="monthbar"><button class="secondary" id="prev">‹</button><h2 id="monthtitle" style="margin:0"></h2><button class="secondary" id="next">›</button></div>
     <div class="grid" id="calendar"></div>
     <p class="status">Dias marcados em tom vinho indicam registros de menstruação. Toque em uma data para selecioná-la.</p>
   </section>
 
-  <section class="card">
+  <section class="card" id="diario-area">
     <h2>Registrar ciclo e bem-estar</h2>
     <div class="two"><div><label>Data do registro</label><input id="date" type="date"></div><div><label>Fluxo</label><select id="flow"><option value="">Não registrar fluxo</option><option>Leve</option><option>Moderado</option><option>Intenso</option><option>Spotting</option></select></div></div>
     <label>Sintomas (selecione ou escreva)</label><input id="symptoms" placeholder="Ex.: cólica, dor de cabeça, sensibilidade…">
@@ -69,7 +77,21 @@
     <div class="status" id="savemsg"></div>
   </section>
 
-  <section class="card">
+  <section class="card" id="fertilidade-area">
+<h2>Observação da fertilidade · Método Billings</h2>
+<p>Área de anotação educativa para observar sinais do corpo. O método Billings exige aprendizagem orientada e observação diária; este app não calcula dias seguros nem substitui acompanhamento qualificado.</p>
+<label>Secreção / sensação observada</label><select id="fertility"><option value="">Não informado</option><option>Secura</option><option>Muco pegajoso</option><option>Muco cremoso</option><option>Muco transparente / elástico</option><option>Sensação úmida ou escorregadia</option><option>Outro / dúvida</option></select>
+<label>Observações da fertilidade</label><textarea id="fertilityNotes" placeholder="Descreva a sensação e o que observou, sem conclusões automáticas…"></textarea>
+<button id="saveFertility">Salvar observação</button><div class="status" id="fertilityMsg">Observações ficam guardadas neste aparelho.</div>
+</section>
+<section class="card" id="fe-area">
+<h2>Momento de fé</h2><p>Um espaço breve para oração, gratidão e reflexão durante cada fase do ciclo.</p>
+<div class="faithbox"><b>“Aquietai-vos e sabei que eu sou Deus.” — Salmo 46:10</b><p>Hoje, reserve alguns minutos para descansar, acolher suas emoções e entregar suas preocupações a Deus.</p></div>
+<label>Minha oração / reflexão de hoje</label><textarea id="prayer" placeholder="Escreva sua oração ou reflexão pessoal…"></textarea><button id="savePrayer">Guardar reflexão</button><div class="status" id="prayerMsg"></div>
+</section>
+<section class="card" id="insights-area"><h2>Resumo e acompanhamento</h2><div id="summary" class="status">Seus registros ajudam a observar padrões ao longo do tempo. A previsão é estimativa, não diagnóstico.</div><button class="secondary" id="refreshSummary">Atualizar resumo</button></section>
+<section class="card" id="perfil-area"><h2>Perfil e privacidade</h2><p>Este protótipo guarda os dados localmente no navegador deste aparelho. Não existe sincronização ou recuperação de senha por e-mail sem configurar um serviço de autenticação.</p><label>Nome de exibição</label><input id="profileName" placeholder="Como gostaria de ser chamada?"><button id="saveProfile">Salvar perfil</button><div class="status" id="profileMsg"></div></section>
+<section class="card">
     <h2>Histórico</h2><div id="history" class="status">Seus registros aparecerão aqui.</div>
     <div class="actions"><button class="secondary" id="export">Exportar meus dados</button><button class="pink" id="logout">Sair da conta</button></div>
   </section>
@@ -95,8 +117,18 @@ function drawCalendar(){
 function drawHistory(){if(!records.length){$("history").textContent="Ainda não há registros.";return}
  $("history").innerHTML=records.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<div style="border-bottom:1px solid var(--line);padding:10px 0"><b>${r.date}</b> ${r.flow?`<span class="pill">${r.flow}</span>`:""}<br>${[r.symptoms,r.mood,r.notes].filter(Boolean).join(" · ")||"Sem detalhes"}</div>`).join("")}
 async function syncLoad(){if(!supa||!user)return;try{let {data,error}=await supa.from("cycle_records").select("*").order("record_date",{ascending:false});if(error)throw error;records=data.map(x=>({id:x.id,date:x.record_date,flow:x.flow,symptoms:x.symptoms,mood:x.mood,notes:x.notes}));localSave();drawCalendar();drawHistory()}catch(e){$("authmsg").textContent="Não foi possível sincronizar: "+e.message}}
-async function authAction(action){if(!supa){$("authmsg").textContent="Supabase ainda não configurado. Para testar, os registros ficam salvos neste aparelho.";return}
- const email=$("email").value.trim(),password=$("password").value;if(action==="reset"){let {error}=await supa.auth.resetPasswordForEmail(email);$("authmsg").textContent=error?error.message:"Enviamos instruções de recuperação ao seu e-mail.";return}
+async function authAction(action){
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!supa){
+   if(action==="reset"){$("authmsg").textContent="Recuperação por e-mail não disponível no modo local. Se esquecer a senha, os dados permanecem no aparelho; não use senha importante.";return}
+   if(!email||password.length<6){$("authmsg").textContent="Informe um e-mail e uma senha com pelo menos 6 caracteres.";return}
+   const key="ciclo_fe_local_user", saved=JSON.parse(localStorage.getItem(key)||"null");
+   const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))).map(b=>b.toString(16).padStart(2,"0")).join("");
+   const hash=await digest(password);
+   if(action==="signup"){if(saved){$("authmsg").textContent="Já existe um perfil local neste navegador. Use Entrar.";return}localStorage.setItem(key,JSON.stringify({email,passwordHash:hash}));$("authmsg").textContent="Perfil local criado! Seus registros ficam neste aparelho.";return}
+   if(!saved||saved.email!==email||saved.passwordHash!==hash){$("authmsg").textContent="E-mail ou senha não confere. Se ainda não criou perfil, toque em Criar conta.";return}
+   $("authmsg").textContent="Entrada realizada no perfil local. Seus dados estão neste aparelho.";user={email};return;
+ }if(action==="reset"){let {error}=await supa.auth.resetPasswordForEmail(email);$("authmsg").textContent=error?error.message:"Enviamos instruções de recuperação ao seu e-mail.";return}
  let result=action==="signup"?await supa.auth.signUp({email,password}):await supa.auth.signInWithPassword({email,password});$("authmsg").textContent=result.error?result.error.message:"Conta processada. Confira seu e-mail se pedirmos confirmação.";if(!result.error){user=result.data.user;await syncLoad()}}
  $("signup").onclick=()=>authAction("signup");$("login").onclick=()=>authAction("login");$("reset").onclick=()=>authAction("reset");
  $("save").onclick=async()=>{let r={date:$("date").value||selected,flow:$("flow").value,symptoms:$("symptoms").value.trim(),mood:$("mood").value,notes:$("notes").value.trim()};if(!r.date){$("savemsg").textContent="Escolha uma data.";return}
@@ -108,6 +140,12 @@ async function authAction(action){if(!supa){$("authmsg").textContent="Supabase a
  $("date").onchange=()=>{selected=$("date").value;drawCalendar()};
  $("export").onclick=()=>{let blob=new Blob([JSON.stringify(records,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ciclo-fe-dados.json";a.click();URL.revokeObjectURL(a.href)};
  $("logout").onclick=async()=>{if(supa)await supa.auth.signOut();user=null;$("authmsg").textContent="Você saiu da conta.";};
+$("saveFertility").onclick=()=>{let arr=JSON.parse(localStorage.getItem("ciclo_fe_fertility")||"[]");arr.push({date:selected,observation:$("fertility").value,notes:$("fertilityNotes").value});localStorage.setItem("ciclo_fe_fertility",JSON.stringify(arr));$("fertilityMsg").textContent="Observação salva para "+selected+"."};
+$("savePrayer").onclick=()=>{localStorage.setItem("ciclo_fe_prayer_"+selected,$("prayer").value);$("prayerMsg").textContent="Reflexão guardada neste aparelho."};
+$("prayer").value=localStorage.getItem("ciclo_fe_prayer_"+selected)||"";
+$("saveProfile").onclick=()=>{localStorage.setItem("ciclo_fe_profile", $("profileName").value);$("profileMsg").textContent="Perfil salvo localmente."};
+$("profileName").value=localStorage.getItem("ciclo_fe_profile")||"";
+$("refreshSummary").onclick=()=>{$("summary").textContent="Total de registros: "+records.length+". Dias com fluxo registrados: "+records.filter(r=>r.flow).length+". Continue anotando para reconhecer padrões, sem usar previsões como contracepção."};
  localLoad();$("date").value=selected;drawCalendar();drawHistory();
  if(supa){supa.auth.getSession().then(({data})=>{user=data.session?.user||null;if(user)syncLoad()});supa.auth.onAuthStateChange((_e,s)=>{user=s?.user||null})}
  if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.log(e)));
